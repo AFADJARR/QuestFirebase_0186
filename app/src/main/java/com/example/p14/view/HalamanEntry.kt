@@ -25,8 +25,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.p14.R
 import com.example.p14.modeldata.DetailSiswa
+import com.example.p14.modeldata.UIStateSiswa
 import com.example.p14.view.route.DestinasiEntry
 import com.example.p14.viewmodel.EntryViewModel
+import com.example.p14.viewmodel.PenyediaViewModel
 import kotlinx.coroutines.launch
 
 
