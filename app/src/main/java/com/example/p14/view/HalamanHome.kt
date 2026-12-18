@@ -4,6 +4,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
@@ -68,6 +69,32 @@ fun HomeScreen(
         )
     }
 }
+@Composable
+fun HomeBody(
+    statusUiSiswa: StatusUiSiswa,
+    onRetry: () -> Unit,
+    onItemClick: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+    ) {
+        when (statusUiSiswa) {
+            is StatusUiSiswa.Loading -> OnLoading(modifier = Modifier.fillMaxSize())
+            is StatusUiSiswa.Success -> DaftarSiswa(
+                itemSiswa = statusUiSiswa.siswa,
+                onItemClick = { onItemClick(it.id.toInt()) },
+                modifier = Modifier.fillMaxWidth()
+            )
+            is StatusUiSiswa.Error -> OnError(
+                onRetry = onRetry,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
+}
+
 
 
 @Composable
