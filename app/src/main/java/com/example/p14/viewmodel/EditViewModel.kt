@@ -9,8 +9,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.p14.modeldata.DetailSiswa
 import com.example.p14.modeldata.UIStateSiswa
 import com.example.p14.modeldata.toDataSiswa
+import com.example.p14.modeldata.toUiStateSiswa
 import com.example.p14.repositori.RepositorySiswa
-import com.example.p14.view.route.DestinasiDetail
+import com.example.p14.view.route.DestinasiEdit
 import kotlinx.coroutines.launch
 
 class EditViewModel(savedStateHandle: SavedStateHandle, private val repositorySiswa: RepositorySiswa) : ViewModel() {
@@ -18,13 +19,14 @@ class EditViewModel(savedStateHandle: SavedStateHandle, private val repositorySi
         private set
 
     private val idSiswa: Long =
-        savedStateHandle.get<String>(DestinasiDetail.itemIdArg)?.toLong()
+        savedStateHandle.get<String>(DestinasiEdit.itemIdArg)?.toLong()
             ?: error("idSiswa tidak ditemukan di SavedStateHandle")
 
     init {
         viewModelScope.launch {
-            uiStateSiswa = repositorySiswa.getSatuSiswa(idSiswa)!!
-                .toUiStateSiswa(true)
+            repositorySiswa.getSatuSiswa(idSiswa)?.let {
+                uiStateSiswa = it.toUiStateSiswa(true)
+            }
         }
     }
 
@@ -39,14 +41,16 @@ class EditViewModel(savedStateHandle: SavedStateHandle, private val repositorySi
         }
     }
 
-    suspend fun editSatuSiswa() {
-        if (validasiInput(uiStateSiswa.detailSiswa)) {
+    suspend fun editSatuSiswa(): Boolean {
+        return if (validasiInput(uiStateSiswa.detailSiswa)) {
             try {
                 repositorySiswa.editSatuSiswa(idSiswa, uiStateSiswa.detailSiswa.toDataSiswa())
                 println("Update Sukses: $idSiswa")
+                true
             } catch (e: Exception) {
                 println("Update Error: ${e.message}")
+                false
             }
-        }
+        } else false
     }
 }
