@@ -19,8 +19,11 @@ import com.example.p14.view.route.DestinasiHome
 
 
 @Composable
-fun DataSiswaApp(navController: NavHostController = rememberNavController(), modifier: Modifier) {
-    HostNavigasi(navController = navController)
+fun DataSiswaApp(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController()
+) {
+    HostNavigasi(navController = navController, modifier = modifier)
 }
 
 @Composable
@@ -34,13 +37,18 @@ fun HostNavigasi(
         }
     }
 
-    NavHost(navController = navController, startDestination = DestinasiHome.route,
-        modifier = Modifier) {
+    NavHost(
+        navController = navController,
+        startDestination = DestinasiHome.route,
+        modifier = modifier
+    ) {
         composable(DestinasiHome.route) {
-            HomeScreen(navigateToItemEntry = { navController.navigate(DestinasiEntry.route) },
+            HomeScreen(
+                navigateToItemEntry = { navController.navigate(DestinasiEntry.route) },
                 navigateToItemUpdate = {
-                    navController.navigate("${DestinasiDetail.route}/${it}")
-                })
+                    navController.navigate("${DestinasiDetail.route}/$it")
+                }
+            )
         }
         composable(DestinasiEntry.route) {
             EntrySiswaScreen(navigateBack = { navController.navigate(DestinasiHome.route) })
