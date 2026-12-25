@@ -7,6 +7,7 @@ import androidx.lifecycle.SavedStateHandle
 import com.example.p14.modeldata.Siswa
 import com.example.p14.repositori.RepositorySiswa
 import com.example.p14.view.route.DestinasiDetail
+import java.io.IOException
 
 sealed interface StatusUIDetail {
     data class Success(val satusiswa: Siswa?) : StatusUIDetail
@@ -25,5 +26,18 @@ class DetailViewModel(savedStateHandle: SavedStateHandle, private val repository
 
     init {
         getSatuSiswa()
+    }
+
+    fun getSatuSiswa() {
+        viewModelScope.launch {
+            statusUIDetail = StatusUIDetail.Loading
+            statusUIDetail = try {
+                StatusUIDetail.Success(satusiswa = repositorySiswa.getSatuSiswa(idSiswa))
+            } catch (e: IOException) {
+                StatusUIDetail.Error
+            } catch (e: Exception) {
+                StatusUIDetail.Error
+            }
+        }
     }
 }
