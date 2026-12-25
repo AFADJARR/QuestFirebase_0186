@@ -41,7 +41,6 @@ fun EditSiswaScreen(
         },
         modifier = modifier
     ) { innerPadding ->
-        // Memakai ulang EntrySiswaBody (form + tombol) dari HalamanEntry
         EntrySiswaBody(
             uiStateSiswa = viewModel.uiStateSiswa,
             onSiswaValueChange = viewModel::updateUiState,
