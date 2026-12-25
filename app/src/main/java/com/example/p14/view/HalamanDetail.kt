@@ -1,6 +1,11 @@
 package com.example.p14.view
 
+import android.widget.Toast
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -10,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
@@ -20,6 +26,7 @@ import com.example.p14.view.route.DestinasiDetail
 import com.example.p14.viewmodel.DetailViewModel
 import com.example.p14.viewmodel.PenyediaViewModel
 import com.example.p14.viewmodel.StatusUIDetail
+import kotlinx.coroutines.launch
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -58,4 +65,34 @@ fun DetailSiswaScreen(
                 }
             }
         }
-    )
+    ) { innerPadding ->
+        val bodyModifier = Modifier
+            .padding(innerPadding)
+            .fillMaxSize()
+        when (status) {
+            is StatusUIDetail.Loading -> Column(
+                modifier = bodyModifier,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) { LoadingScreen() }
+
+            is StatusUIDetail.Error -> ErrorScreen(
+                retryAction = viewModel::getSatuSiswa,
+                modifier = bodyModifier
+            )
+
+            is StatusUIDetail.Success -> BodyDetailSiswa(
+                siswa = status.satusiswa,
+                onDelete = {
+                    coroutineScope.launch {
+                        if (viewModel.hapusSatuSiswa()) {
+                            onDeleted()
+                        } else {
+                            Toast.makeText(context, pesanGagal, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                },
+                modifier = bodyModifier.verticalScroll(rememberScrollState())
+            )
+        }
+    }
+}
