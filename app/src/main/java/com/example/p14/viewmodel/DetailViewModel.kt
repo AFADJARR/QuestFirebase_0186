@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 import java.io.IOException
 
 sealed interface StatusUIDetail {
-    data class Success(val satusiswa: Siswa?) : StatusUIDetail
+    data class Success(val satusiswa: Siswa) : StatusUIDetail
     object Error : StatusUIDetail
     object Loading : StatusUIDetail
 }
@@ -35,7 +35,12 @@ class DetailViewModel(savedStateHandle: SavedStateHandle, private val repository
         viewModelScope.launch {
             statusUIDetail = StatusUIDetail.Loading
             statusUIDetail = try {
-                StatusUIDetail.Success(satusiswa = repositorySiswa.getSatuSiswa(idSiswa))
+                val siswa = repositorySiswa.getSatuSiswa(idSiswa)
+                if (siswa != null) {
+                    StatusUIDetail.Success(satusiswa = siswa)
+                } else {
+                    StatusUIDetail.Error
+                }
             } catch (e: IOException) {
                 StatusUIDetail.Error
             } catch (e: Exception) {
@@ -44,12 +49,14 @@ class DetailViewModel(savedStateHandle: SavedStateHandle, private val repository
         }
     }
 
-    suspend fun hapusSatuSiswa() {
-        try {
+    suspend fun hapusSatuSiswa(): Boolean {
+        return try {
             repositorySiswa.hapusSatuSiswa(idSiswa)
             println("Sukses Hapus Data: $idSiswa")
+            true
         } catch (e: Exception) {
             println("Gagal Hapus Data: ${e.message}")
+            false
         }
     }
 }
