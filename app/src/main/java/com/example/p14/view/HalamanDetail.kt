@@ -85,10 +85,7 @@ fun DetailSiswaScreen(
             .padding(innerPadding)
             .fillMaxSize()
         when (status) {
-            is StatusUIDetail.Loading -> Column(
-                modifier = bodyModifier,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) { LoadingScreen() }
+            is StatusUIDetail.Loading -> LoadingScreen(modifier = bodyModifier)
 
             is StatusUIDetail.Error -> ErrorScreen(
                 retryAction = viewModel::getSatuSiswa,
